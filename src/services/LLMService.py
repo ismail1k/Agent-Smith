@@ -1,65 +1,27 @@
+import os
 import json
 import requests
+from openai import OpenAI
 from abc import ABC, abstractmethod
+from src.utilities.exceptions import ServiceException
 from src.utilities.interfaces import Service
 
 
-class LLMService(ABC):
+
+class LLMService(Service):
     def __init__(self) -> None:
-        self.model: str = 'http://127.0.0.1:11434/v1'
-        self.base_url: str = 'qwen2.5-coder:3b'
-
-    def _endpoint(self, path: str) -> str:
-        return f"{self.base_url.rstrip('/')}/{path.lstrip('/')}"
-
-    @abstractmethod
-    def chat(self, prompt: str, tools: list = [], stream: bool = True) -> dict:
-        pass
-
-
-class LLMMetrics(ABC):
-    def __init__(self) -> None:
-        self.__usage: int = 0
-
-    @property
-    def usage(self) -> int:
-        return self.__usage
-
-    @usage.setter
-    def usage(self, tokens: int) -> None:
-        self.__usage += tokens
-
-
-class OpenAI(Service, LLMService, LLMMetrics):
-    def __init__(self, system_prompt: str) -> None:
-        self.messages: list = []
-        self.messages.append({'role': "system", 'content': system_prompt})
-        super().__init__()
-
-    def chat(self, prompt: str, tools: list = [], stream: bool = True) -> dict:
-        self.messages.append({'role': "user", 'content': prompt})
-        response = requests.post(
-            self._endpoint('chat/completions'),
-            stream=stream, json={
-                'model': self.model,
-                'messages': self.messages,
-                'stream': stream,
-                'stream_options': {
-                    'include_usage': True
-                }
-            },
+        self.tools: list = []
+        self.model: str = 'qwen2.5-coder:7b'
+        self.client = OpenAI(
+            base_url=f"{os.getenv('API_URL')}/v1",
+            api_key=os.getenv('API_KEY'),
         )
-        if stream == False:
-            return response.json()
-        chunks: list = []
-        for chunk in response.iter_lines():
-            chunk = chunk.decode("utf-8")
-            if chunk.startswith("data: "):
-                if '[DONE]' in chunk:
-                    break
-                content = json.loads(chunk[6:])
-                chunks.append(content)
-                if len(content['choices']):
-                    yield content['choices'][0]['delta']['content']
-                if 'usage' in content:
-                    self.usage = content['usage']['total_tokens']
+
+    def add_tool(self, tool: Callable) -> None:
+        self.tools.append(tool)
+
+    def completion(self, completions: list, tools: list = []) -> None:
+        stream = self.client.chat.completions.create(model=self.model, messages=completions, stream=True, stop=["<end_code>"])
+        for chunk in stream:
+            if chunk.choices[0].delta.content is not None:
+                yield chunk.choices[0].delta.content

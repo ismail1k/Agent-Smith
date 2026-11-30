@@ -1,8 +1,9 @@
 import sys
-from abc import ABC
+import asyncio
+from abc import ABC, abstractmethod
 from dotenv import load_dotenv
 from argparse import ArgumentParser
-from src.utilities.exceptions import ConsoleException
+from src.utilities.exceptions import ConsoleException, ServiceException
 
 
 class Console(ABC):
@@ -11,19 +12,23 @@ class Console(ABC):
             load_dotenv()
             self.argparse = ArgumentParser(description=description)
             try:
-                self.handle()
+                asyncio.run(self.handle())
             except KeyboardInterrupt:
                 raise ConsoleException('KeyboardInterrupt')
                 sys.exit(1)
-            except FileNotFoundError:
-                raise ConsoleException('FileNotFoundError')
+            except FileNotFoundError as exception:
+                raise ConsoleException(exception)
                 sys.exit(1)
-            except PermissionError:
-                raise ConsoleException('PermissionError')
+            except PermissionError as exception:
+                raise ConsoleException(exception)
                 sys.exit(1)
-        except ConsoleException as exception:
+        except (ConsoleException, ServiceException) as exception:
             print(exception)
             sys.exit(1)
+
+    @abstractmethod
+    async def handle(self) -> None:
+        pass
 
 
 class Service(ABC):

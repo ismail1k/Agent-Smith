@@ -3,7 +3,8 @@ from src.utilities.interfaces import Console
 
 class AgentSWEBench(Console):
     def handle(self) -> None:
-        pass
+        self.argparse.add_argument("--output", required=False)
+        print(os.getenv('API_URL'))
 
 
 if __name__ == '__main__':

@@ -1,6 +1,6 @@
-from src.utilities.helpers import template, TextManager
+from src.utilities.helpers import template, Stringer
 
 
 __all__ = [
-    'template', 'TextManager'
+    'template', 'Stringer'
 ]

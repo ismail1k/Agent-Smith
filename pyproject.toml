@@ -8,5 +8,6 @@ dependencies = [
     "fastmcp>=4.1.6",
     "fire>=0.7.1",
     "mcp[cli]>=2.3.0",
+    "openai>=3.60.0",
     "requests>=2.34.2",
 ]

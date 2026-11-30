@@ -1,4 +1,5 @@
 import re
+import json
 from abc import ABC
 
 
@@ -13,8 +14,12 @@ def template(name: str, **kwargs) -> str:
             )
         return content
 
+def loadJSONFile(filepath: str) -> dict:
+    with open(filepath) as file:
+        return json.load(file)
 
-class TextManager:
+
+class Stringer:
     def __init__(self, string: str = "") -> None:
         self.__original: str = string
         self.__string: str = string

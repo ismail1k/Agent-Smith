@@ -1,29 +1,29 @@
-import os
 from src.utilities.interfaces import Console
-from src.utilities.helpers import TextManager, template
-from src.services import OpenAI, Sandbox
+from src.utilities.helpers import template, loadJSONFile, Stringer
+from src.services import LLMService, MCPClient
 
 
 class AgentMBPP(Console):
-    def handle(self) -> None:
-        self.argparse.add_argument("--output", required=True)
-        print(self.argparse.parse_args())
-        print(os.getenv('PROVIDER_URL'))
+    async def handle(self) -> None:
+        self.argparse.add_argument('--task-file', required=True)
+        self.argparse.add_argument('--output', required=False)
+        args = self.argparse.parse_args()
+        mcp = MCPClient()
+        llm = LLMService()
+        canvas = Stringer()
 
-        sandbox = Sandbox()
-        canvas = TextManager()
-        prompt: str = "Write a function to find the similar elements from the given two tuple lists.\nfunction_definition: def similar_elements(test_tup1, test_tup2):"
-        llm = OpenAI(template('SYSTEM_PROMPT', agent_name="Smith"))
-        llm.base_url = os.getenv('PROVIDER_URL')
-        llm.model = os.getenv('MODEL')
-        for word in llm.chat(prompt):
+        task = loadJSONFile(args.task_file)
+        task_definition = task.get('task_definition')
+        function_definition = task.get('function_definition')
+        test_list = task.get('test_list')
+
+        completions: list = []
+        completions.append({'role': "system", 'content': template('SYSTEM_PROMPT', agent_name="Smith")})
+        completions.append({'role': "user", 'content': f"{task_definition}\nfunction_definition: {function_definition}"})
+        for word in llm.completion(completions):
             print(word, flush=True, end="")
             canvas.append(word)
-            block = canvas.extractPythonBlock()
-            if block:
-                print('<output>', end="")
-                sandbox.execute(block)
-                print('</output>', end="")
+        print(await mcp.call('run_tests', code=canvas.extractPythonBlock(), test_list=test_list))
 
 
 if __name__ == '__main__':
