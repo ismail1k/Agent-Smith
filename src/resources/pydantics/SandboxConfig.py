@@ -1,4 +1,5 @@
-from pydantic import BaseModel, Field, List
+from typing import List
+from pydantic import BaseModel, Field
 
 
 class SandboxConfig(BaseModel):

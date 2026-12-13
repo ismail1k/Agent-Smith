@@ -1,8 +1,6 @@
-import requests
 from abc import ABC
 from typing import Any, Callable
 from fastmcp import FastMCP, Client
-from fastmcp.prompts import prompt
 from src.utilities.interfaces import Service
 
 
@@ -41,6 +39,5 @@ class MCPClient(Service, MCPService):
             arguments.update({key: value})
         async with self.client:
             response = await self.client.call_tool(function, arguments)
-            print(response)
             return response.data
 
