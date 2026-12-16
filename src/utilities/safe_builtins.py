@@ -111,7 +111,7 @@ def builtins_safe(config: SandboxConfig) -> dict:
     def safe_open(file, mode="r", *args, **kwargs):
         if not isinstance(file, str):
             raise PermissionError("open() only accepts a path string in the sandbox")
-        if not is_path_allowed(file):
+        if not is_path_allowed(file, config.allowed_directories):
             allowed = ", ".join(config.allowed_directories)
             raise PermissionError(
                 f"Access to '{file}' is not allowed. "
