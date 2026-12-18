@@ -1,6 +1,7 @@
 from src.utilities.interfaces import Console
 from src.services.SBService import Sandbox
 from src.resources.pydantics import SandboxConfig
+from src.utilities.worker import load_config
 
 class SandboxConsole(Console):
     async def handle(self) -> None:
@@ -37,6 +38,7 @@ class SandboxConsole(Console):
             print(sandbox.run(code), end="")
             if sandbox.answer is not None:
                 print(sandbox.answer)
+
 
 
 if __name__ == '__main__':
