@@ -3,7 +3,8 @@ from src.services import MCPServer
 
 
 @tool()
-def read_file() -> None:
+def read_file(path: str, start: int = 0, end: int = -1) -> None:
+    """ Read file content """
     return None
 
 @tool()

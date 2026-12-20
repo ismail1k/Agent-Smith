@@ -1,6 +1,3 @@
-<tools>
-    {{ tools }}
-</tools>
 <asserts>
     {{ tests }}
 </asserts>

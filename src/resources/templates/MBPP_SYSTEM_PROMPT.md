@@ -8,6 +8,9 @@
     <constraint>Avoid comments and explaination</constraint>
     <constraint>Code must be linted</constraint>
 </constraints>
+<tools>
+    {{ tools }}
+</tools>
 <output>
     <format>XML tool calls</format>
     <format>JSON/Hermes tool calls</format>

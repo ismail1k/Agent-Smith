@@ -1,2 +1,2 @@
-{{ definition }}
-Prototype: {{ prototype }}
+<task>{{ definition }}</task>
+<prototype>{{ prototype }}</prototype>

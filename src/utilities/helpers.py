@@ -26,3 +26,16 @@ def extractPythonBlock(string: str) -> str | None:
         return None
     return match.group(1)
 
+def XMLToolsConverter(tools: list) -> str:
+    xml: str = ""
+    for tool in tools:
+        description: str = f' description="{tool.description.strip()}"' if tool.description else ""
+        attributes: str = f'name="{tool.name}" title="{tool.title.strip()}"{description}'
+        arguments: str = f''
+        for key, value in tool.input_schema.get('properties').items():
+            required: str = "1" if key in tool.input_schema.get('required', []) else '0'
+            arguments += f'\n\t\t<argument name="{key}" type="{value.get("type")}" required="{required}">'
+        if arguments:
+            arguments += "\n\t"
+        xml += f"\n\t<function {attributes}>{arguments}</function>"
+    return f"{xml}\n"
