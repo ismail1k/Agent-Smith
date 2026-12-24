@@ -1,4 +1,6 @@
 import sys
+import asyncio
+from concurrent.futures import ThreadPoolExecutor
 from pydantic import ValidationError
 
 import multiprocessing
@@ -11,17 +13,28 @@ from src.resources.pydantics import SandboxConfig
 
 from src.utilities.interfaces import Service
 
+from src.services import MCPClient
+
+def run_async(job):
+    with ThreadPoolExecutor(1) as pool:
+        return pool.submit(asyncio.run, job).result()
+
+
 class Sandbox(Service):
-    def __init__(self, config : SandboxConfig | None = None) -> None:
+    def __init__(self, config : SandboxConfig | None = None, client: MCPClient| None = None) -> None:
         self.config = config if config else SandboxConfig()
         self.answer = None
-        
-
+        self.client = client
+        if self.client:
+            tools = run_async(self.client.discover())
+            self.tool_names = [tool.name for tool in tools]
+        else:
+            self.tool_names = []
         self._start_worker()
 
     def _start_worker(self) -> None:
         self.conn, child_conn = multiprocessing.Pipe()
-        self.process = multiprocessing.Process(target=worker, args=(child_conn, self.config), daemon=True)
+        self.process = multiprocessing.Process(target=worker, args=(child_conn, self.config, self.tool_names), daemon=True)
         self.process.start()
 
     def run(self, code: str) -> str:
@@ -35,9 +48,18 @@ class Sandbox(Service):
             return "Code rejected by the sandbox:\n" + "\n".join(problems) + "\n"
         try:
             self.conn.send(code)
-            if self.conn.poll(self.config.max_execution_time_seconds):
-                output, self.answer = self.conn.recv()
-                return output
+            while self.conn.poll(self.config.max_execution_time_seconds):
+                kind, data = self.conn.recv()
+                if kind == "done":
+                    output, self.answer = data
+                    return output
+                if kind == "call":
+                    name, kwargs = data
+                    try:
+                        result = run_async(self.client.call(name, **kwargs))
+                        self.conn.send(("ok", result))
+                    except Exception as e:
+                        self.conn.send(("error", str(e)))
         except (BrokenPipeError, EOFError):
             self.process.join()
             self._start_worker()

@@ -11,7 +11,6 @@ from src.utilities.exceptions import FinalAnswerSignal
 
 
 
-
 class BlockedSocket(socket.socket):
     def __init__(self, *args, **kwargs):
         raise PermissionError("Network access is disabled in the sandbox")
@@ -26,7 +25,7 @@ def load_config(path: str) -> SandboxConfig:
 
 
 
-def worker(conn, config: SandboxConfig):
+def worker(conn, config: SandboxConfig, tool_names: list[str]):
 
     def blocked(*args, **kwargs) -> None:
         raise PermissionError("Network access is disabled in the sandbox")
@@ -49,11 +48,26 @@ def worker(conn, config: SandboxConfig):
         
         raise FinalAnswerSignal()
     
+
+    def make_function(name):
+        def wrapper(**kwargs):
+            conn.send(("call", (name, kwargs)))
+            status, value = conn.recv()
+            if status == "error":
+                raise RuntimeError(value)
+            return value
+        return wrapper
+
+    for name in tool_names:
+        namespace[name] = make_function(name)
+
     while True:
+
         buffer = io.StringIO()
         answer = None
         namespace['final_answer'] = final_answer
         code = conn.recv()
+
         if code is None:
             break
 
@@ -65,5 +79,5 @@ def worker(conn, config: SandboxConfig):
         except Exception as e:
             buffer.write(traceback.format_exc())
         
-        conn.send((buffer.getvalue(), answer))
+        conn.send(("done", (buffer.getvalue(), answer)))
 

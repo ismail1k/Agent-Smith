@@ -1,12 +1,20 @@
+import sys
+from pydantic import ValidationError
+
 from src.utilities.interfaces import Console
-from src.services.SBService import Sandbox
+from src.services.SBService import Sandbox, MCPClient
 from src.resources.pydantics import SandboxConfig
 from src.utilities.worker import load_config
+
+
+
 
 class SandboxConsole(Console):
     async def handle(self) -> None:
         self.argparse.add_argument("config", nargs="?", help="path to a JSON config file")
+        self.argparse.add_argument("--mcp-server", help="URL of MCP Server")
         args = self.argparse.parse_args()
+        client = None
         
         if args.config is None:
             config = SandboxConfig()
@@ -23,8 +31,14 @@ class SandboxConsole(Console):
                 print(f"error: Invalid config file {args.config}':\n{e}", file=sys.stderr)
                 sys.exit(2)
 
+        if args.mcp_server:
+            client = MCPClient(args.mcp_server)
+        try:
+            sandbox = Sandbox(config, client)
+        except Exception as e:
+            print(f"Error: {str(e)}", file=sys.stderr)
+            sys.exit(2)
         
-        sandbox = Sandbox(config)
         while True:
             try:
                 code = input("Sandbox>>> ")

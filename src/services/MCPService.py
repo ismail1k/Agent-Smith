@@ -25,9 +25,12 @@ class MCPServer(Service, MCPService):
 
 
 class MCPClient(Service, MCPService):
-    def __init__(self, host: str = "0.0.0.0", port: int = 9000) -> None:
-        servers: dict = {"tools": {"url": f"http://{host}:{port}/mcp"}}
-        self.client = Client({"mcpServers": servers})
+    #def __init__(self, host: str = "0.0.0.0", port: int = 9000) -> None:
+    #    servers: dict = {"tools": {"url": f"http://{host}:{port}/mcp"}}
+    #    self.client = Client({"mcpServers": servers})
+
+    def __init__(self, source: str="http://0.0.0.0:9000/mcp") -> None:
+        self.client = Client(source)
 
     async def discover(self) -> Any:
         async with self.client:
