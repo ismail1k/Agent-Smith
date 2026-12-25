@@ -1,8 +1,10 @@
-from pydantic import BaseModel
+from datetime import datetime
+from pydantic import BaseModel, Field
 
 
 class StepMetrics(BaseModel):
     """Metrics for a single agent step.
+
     Each step corresponds to one LLM generate -> sandbox execute cycle.
     All fields are required for evaluation, empty strings are acceptable
     for steps where a field doesn't apply (e.g., no sandbox execution).
