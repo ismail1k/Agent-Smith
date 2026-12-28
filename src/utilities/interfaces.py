@@ -12,7 +12,6 @@ class Console(ABC):
             load_dotenv()
             self.argparse = ArgumentParser(description=description)
             try:
-                # asyncio.run(self.handle())
                 self.handle()
             except KeyboardInterrupt:
                 raise ConsoleException('KeyboardInterrupt')

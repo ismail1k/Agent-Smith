@@ -6,6 +6,7 @@ from src.services import MCPServer
 
 @tool()
 def run_tests(code: str, test_list: list[str]) -> str:
+    """ Execute the code and test"""
     output = []
     test_cases = "\n".join(test_list)
     process = subprocess.run([sys.executable, "-c", f"{code}\n\n{test_cases}"], capture_output=True)

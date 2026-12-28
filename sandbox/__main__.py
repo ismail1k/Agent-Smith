@@ -41,6 +41,8 @@ class SandboxConsole(Console):
             client = MCPClient(source=transport)
         try:
             sandbox = Sandbox(config, client)
+            manual = sandbox.manual()
+            print(manual)
         except Exception as e:
             print(f"Error: {str(e)}", file=sys.stderr)
             sys.exit(2)

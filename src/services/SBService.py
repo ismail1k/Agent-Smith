@@ -26,8 +26,8 @@ class Sandbox(Service):
         
         if self.client:
             self.loop = asyncio.new_event_loop()
-            tools = self.loop.run_until_complete(self.client.discover())
-            self.tool_names = [tool.name for tool in tools]
+            self.tools = self.loop.run_until_complete(self.client.discover())
+            self.tool_names = [tool.name for tool in self.tools]
         else:
             self.tool_names = []
         self._start_worker()
@@ -69,6 +69,34 @@ class Sandbox(Service):
         self._start_worker()
         return f"Execution timed out after {self.config.max_execution_time_seconds} s; the sandbox was restarted and all variables were lost.\n"
     
+    def _parse_tool(self, tool) -> str:
+        parts = []
+        parts.append(f"{tool.name}(")
+        required = tool.input_schema.get("required", [])
+        params = []
+        for param, info in tool.input_schema.get("properties", {}).items():
+            typhint = info.get("type")
+            if param in required:
+                params.append(f"{param}: {typhint}")
+            else:
+                params.append(f"{param}: {typhint} (optional)")
+        parts.append(", ".join(params))
+        parts.append(')')
+        return "".join(parts)
+
+
+    def manual(self) -> str:
+        all_tools = ["final_answer(answer: string)\n\tSubmit your final answer and finish the task.\n"]
+        for tool in self.tools:
+            
+            prototype = self._parse_tool(tool)
+
+            description = tool.description
+            all_tools.append(f"{prototype}\n\t{description}\n")
+            
+        return "".join(all_tools)
+
+
     def close(self) -> None:
         self.conn.send(None)
         self.process.join()

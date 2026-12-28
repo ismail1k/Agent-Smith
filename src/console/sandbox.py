@@ -41,6 +41,3 @@ def main():
         if code.strip() == "exit":
             break
         print(sandbox.run(code), end="")
-
-# if __name__ == "__main__":
-#     main()

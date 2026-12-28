@@ -28,12 +28,12 @@ def parse_tool(tool) -> str:
 
 def main():
     client = MCPClient()
-    tools = await client.discover()
+    tools = asyncio.run(client.discover())
     prototype = []
     for tool in tools:
-        print(tool.name, tool.input_schema)
         content = parse_tool(tool)
+        print(tool.description)
         
+    print(content)        
 
 main()
-

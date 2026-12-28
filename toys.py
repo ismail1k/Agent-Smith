@@ -11,12 +11,14 @@ def add(a: int, b: int = 1) -> int:
 
 @mcp.tool()
 def reverse_string(name: str) -> str:
+    """ Reverse a string """
     return name[::-1]
 
 
 
 @mcp.tool()
 def open_file(path: str) -> str:
+    """ Open and read the content of the file """
     try:
         with open(path, 'r', encoding="utf-8") as f:
             data = f.read()
