@@ -50,10 +50,8 @@ class SandboxConsole(Console):
                     code = input("Sandbox>>> ")
                 except EOFError:
                     print()
-                    sandbox.close()
                     break
                 if code.strip() == "exit":
-                    sandbox.close()
                     break
                 print(sandbox.run(code), end="")
                 if sandbox.answer is not None:
