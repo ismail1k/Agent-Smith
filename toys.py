@@ -14,4 +14,15 @@ def reverse_string(name: str) -> str:
     return name[::-1]
 
 
+
+@mcp.tool()
+def open_file(path: str) -> str:
+    try:
+        with open(path, 'r', encoding="utf-8") as f:
+            data = f.read()
+    except Exception as e:
+        return f"error: {str(e)}"
+
+    return data
+
 mcp.run()

@@ -44,20 +44,22 @@ class SandboxConsole(Console):
         except Exception as e:
             print(f"Error: {str(e)}", file=sys.stderr)
             sys.exit(2)
-        
-        while True:
-            try:
-                code = input("Sandbox>>> ")
-            except EOFError:
-                print()
-                sandbox.close()
-                break
-            if code.strip() == "exit":
-                sandbox.close()
-                break
-            print(sandbox.run(code), end="")
-            if sandbox.answer is not None:
-                print(sandbox.answer)
+        try:
+            while True:
+                try:
+                    code = input("Sandbox>>> ")
+                except EOFError:
+                    print()
+                    sandbox.close()
+                    break
+                if code.strip() == "exit":
+                    sandbox.close()
+                    break
+                print(sandbox.run(code), end="")
+                if sandbox.answer is not None:
+                    print(sandbox.answer)
+        finally:
+            sandbox.close()
 
 
 

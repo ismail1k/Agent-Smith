@@ -1,6 +1,5 @@
 import sys
 import asyncio
-# from concurrent.futures import ThreadPoolExecutor
 
 import threading
 
@@ -18,22 +17,16 @@ from src.utilities.interfaces import Service
 
 from src.services import MCPClient
 
-# loop = asyncio.new_event_loop()
-# threading.Thread(target=loop.run_forever, daemon=True).start()
-
-
-# def run_async(job):
-#     # with ThreadPoolExecutor(1) as pool:
-#         # return pool.submit(asyncio.run, job).result()
-#     return asyncio.run_coroutine_threadsafe(job, loop).result()
 
 class Sandbox(Service):
     def __init__(self, config : SandboxConfig | None = None, client: MCPClient| None = None) -> None:
         self.config = config if config else SandboxConfig()
         self.answer = None
         self.client = client
+        
         if self.client:
-            tools = asyncio.run(self.client.discover())
+            self.loop = asyncio.new_event_loop()
+            tools = self.loop.run_until_complete(self.client.discover())
             self.tool_names = [tool.name for tool in tools]
         else:
             self.tool_names = []
@@ -63,8 +56,7 @@ class Sandbox(Service):
                 if kind == "call":
                     name, kwargs = data
                     try:
-                        # result = run_async(self.client.call(name, **kwargs))
-                        result = asyncio.run(self.client.call(name, **kwargs))
+                        result = self.loop.run_until_complete(self.client.call(name, **kwargs))
                         self.conn.send(("ok", result))
                     except Exception as e:
                         self.conn.send(("error", str(e)))
@@ -80,4 +72,7 @@ class Sandbox(Service):
     def close(self) -> None:
         self.conn.send(None)
         self.process.join()
+        if self.client:
+            self.loop.run_until_complete(self.client.client.close())
+            self.loop.close()
 

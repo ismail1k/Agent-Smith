@@ -17,4 +17,7 @@ def run_tests(code: str, test_list: list[str]) -> str:
 if __name__ == "__main__":
     server = MCPServer("MBPP Tools")
     server.add_tool(run_tests)
-    server.http()
+    if "--http" in sys.argv:
+        server.http()
+    else:
+        server.stdio()
