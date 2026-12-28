@@ -29,6 +29,7 @@ class Sandbox(Service):
             self.tools = self.loop.run_until_complete(self.client.discover())
             self.tool_names = [tool.name for tool in self.tools]
         else:
+            self.tools = []
             self.tool_names = []
         self._start_worker()
 
