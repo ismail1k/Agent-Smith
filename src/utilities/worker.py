@@ -25,7 +25,7 @@ def load_config(path: str) -> SandboxConfig:
 
 
 
-def worker(conn, config: SandboxConfig, tool_names: list[str]):
+def worker(conn, config: SandboxConfig, tool_names: dict[str, list[str]]):
 
     def blocked(*args, **kwargs) -> None:
         raise PermissionError("Network access is disabled in the sandbox")
@@ -51,7 +51,6 @@ def worker(conn, config: SandboxConfig, tool_names: list[str]):
 
     def make_function(name, params):
         def wrapper(*args, **kwargs):
-            print(f"args={args}, kwargs={kwargs}")
             if len(args) > len(params):
                 raise TypeError(f"{name} take ({len(params)}) arguments but {len(args)} were given")
             data = dict(zip((params), args))

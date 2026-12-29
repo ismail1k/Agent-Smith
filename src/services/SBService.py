@@ -31,7 +31,7 @@ class Sandbox(Service):
             
         else:
             self.tools = []
-            self.tool_names = []
+            self.tool_names = {}
         self._start_worker()
 
     def _start_worker(self) -> None:
@@ -104,10 +104,10 @@ class Sandbox(Service):
 
             description = tool.description
             if description:
-                function = f"{prototype}\n\t{description}\n"
+                docs = f"{prototype}\n\t{description}\n"
             else:
-                function = f"{prototype}\n"
-            all_tools.append(function)
+                docs = f"{prototype}\n"
+            all_tools.append(docs)
             
         return "".join(all_tools)
 

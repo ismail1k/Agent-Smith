@@ -8,6 +8,9 @@ def add(a: int, b: int = 1) -> int:
     """ Add two numbers. """
     return a + b
 
+@mcp.tool()
+def hello(name: str):          # no "-> str"
+    return "hi " + name
 
 @mcp.tool()
 def reverse_string(name: str, new: Any) -> str:

@@ -42,5 +42,7 @@ class MCPClient(Service, MCPService):
             arguments.update({key: value})
         async with self.client:
             response = await self.client.call_tool(function, arguments)
+            if response.data is None and response.content:
+                return "\n".join(block.text for block in response.content if block.type == "text")
             return response.data
 
