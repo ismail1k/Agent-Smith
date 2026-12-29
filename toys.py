@@ -12,6 +12,11 @@ def add(a: int, b: int = 1) -> int:
 def hello(name: str):          # no "-> str"
     return "hi " + name
 
+
+@mcp.tool()
+def call_it(function: str):
+    return "fn_" + function
+
 @mcp.tool()
 def reverse_string(name: str, new: Any) -> str:
     """ Reverse a string """

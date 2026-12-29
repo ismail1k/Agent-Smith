@@ -36,7 +36,7 @@ class MCPClient(Service, MCPService):
         async with self.client:
             return await self.client.list_tools()
 
-    async def call(self, function: str, **kwargs) -> None:
+    async def call(self, function: str, /, **kwargs) -> None:
         arguments: dict = {}
         for key, value in kwargs.items():
             arguments.update({key: value})
