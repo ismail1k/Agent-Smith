@@ -1,5 +1,5 @@
 from fastmcp import FastMCP
-
+from typing import Optional
 
 mcp = FastMCP("Toy")
 
@@ -14,6 +14,14 @@ def reverse_string(name: str) -> str:
     """ Reverse a string """
     return name[::-1]
 
+@mcp.tool()
+def nodoc(x: str) -> str:
+    return x
+
+@mcp.tool()
+def opt(a: Optional[int] = None) -> str:
+    """Optional number."""
+    return "ok"
 
 
 @mcp.tool()

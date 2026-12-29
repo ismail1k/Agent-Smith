@@ -76,11 +76,14 @@ class Sandbox(Service):
         required = tool.input_schema.get("required", [])
         params = []
         for param, info in tool.input_schema.get("properties", {}).items():
-            typhint = info.get("type")
+            typehint = info.get("type")
+            if not typehint:
+                new_info = info.get("anyOf", [])
+                typehint = " | ".join(new.get("type") for new in new_info)
             if param in required:
-                params.append(f"{param}: {typhint}")
+                params.append(f"{param}: {typehint}")
             else:
-                params.append(f"{param}: {typhint} (optional)")
+                params.append(f"{param}: {typehint} (optional)")
         parts.append(", ".join(params))
         parts.append(')')
         return "".join(parts)
@@ -93,7 +96,11 @@ class Sandbox(Service):
             prototype = self._parse_tool(tool)
 
             description = tool.description
-            all_tools.append(f"{prototype}\n\t{description}\n")
+            if description:
+                function = f"{prototype}\n\t{description}\n"
+            else:
+                function = f"{prototype}\n"
+            all_tools.append(function)
             
         return "".join(all_tools)
 
