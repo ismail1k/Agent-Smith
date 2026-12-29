@@ -49,8 +49,11 @@ def worker(conn, config: SandboxConfig, tool_names: list[str]):
         raise FinalAnswerSignal()
     
 
-    def make_function(name):
-        def wrapper(**kwargs):
+    def make_function(name, params):
+        def wrapper(*args, **kwargs):
+            if len(args) > len(params):
+                raise TypeError(f"{name} take ({len(params)}) arguments but {len(args)} were given")
+            kwargs = dict(zip((params), args))
             conn.send(("call", (name, kwargs)))
             status, value = conn.recv()
             if status == "error":
@@ -58,8 +61,8 @@ def worker(conn, config: SandboxConfig, tool_names: list[str]):
             return value
         return wrapper
 
-    for name in tool_names:
-        namespace[name] = make_function(name)
+    for name, params in tool_names.items():
+        namespace[name] = make_function(name, params)
 
     while True:
 

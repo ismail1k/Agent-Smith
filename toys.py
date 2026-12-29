@@ -1,5 +1,5 @@
 from fastmcp import FastMCP
-from typing import Optional
+from typing import Optional, Any
 
 mcp = FastMCP("Toy")
 
@@ -10,7 +10,7 @@ def add(a: int, b: int = 1) -> int:
 
 
 @mcp.tool()
-def reverse_string(name: str) -> str:
+def reverse_string(name: str, new: Any) -> str:
     """ Reverse a string """
     return name[::-1]
 

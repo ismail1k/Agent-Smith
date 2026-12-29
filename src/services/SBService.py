@@ -27,7 +27,8 @@ class Sandbox(Service):
         if self.client:
             self.loop = asyncio.new_event_loop()
             self.tools = self.loop.run_until_complete(self.client.discover())
-            self.tool_names = [tool.name for tool in self.tools]
+            self.tool_names = {tool.name: self._get_param(tool) for tool in self.tools}
+            
         else:
             self.tools = []
             self.tool_names = []
@@ -37,6 +38,7 @@ class Sandbox(Service):
         self.conn, child_conn = multiprocessing.Pipe()
         self.process = multiprocessing.Process(target=worker, args=(child_conn, self.config, self.tool_names), daemon=True)
         self.process.start()
+    
 
     def run(self, code: str) -> str:
         """ """
@@ -58,7 +60,7 @@ class Sandbox(Service):
                     name, kwargs = data
                     try:
                         result = self.loop.run_until_complete(self.client.call(name, **kwargs))
-                        self.conn.send(("ok", result))
+                        self.conn.send(("ok", result))                  
                     except Exception as e:
                         self.conn.send(("error", str(e)))
         except (BrokenPipeError, EOFError):
@@ -79,7 +81,7 @@ class Sandbox(Service):
             typehint = info.get("type")
             if not typehint:
                 new_info = info.get("anyOf", [])
-                typehint = " | ".join(new.get("type") for new in new_info)
+                typehint = " | ".join(new.get("type", "any") for new in new_info) or "any"
             if param in required:
                 params.append(f"{param}: {typehint}")
             else:
@@ -88,6 +90,11 @@ class Sandbox(Service):
         parts.append(')')
         return "".join(parts)
 
+    def _get_param(self, tool) -> list[str]:
+        params = []
+        for param, _ in tool.input_schema.get("properties", {}).items():
+            params.append(param)
+        return params
 
     def manual(self) -> str:
         all_tools = ["final_answer(answer: string)\n\tSubmit your final answer and finish the task.\n"]
