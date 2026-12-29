@@ -5,7 +5,8 @@ build/
 dist/
 wheels/
 *.egg-info
-
+.pytest_cache/
+.mypy_cache/
 .env
 .venv
 uv.lock
