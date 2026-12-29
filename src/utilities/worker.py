@@ -51,10 +51,13 @@ def worker(conn, config: SandboxConfig, tool_names: list[str]):
 
     def make_function(name, params):
         def wrapper(*args, **kwargs):
+            print(f"args={args}, kwargs={kwargs}")
             if len(args) > len(params):
                 raise TypeError(f"{name} take ({len(params)}) arguments but {len(args)} were given")
-            kwargs = dict(zip((params), args))
-            conn.send(("call", (name, kwargs)))
+            data = dict(zip((params), args))
+            for key, value in kwargs.items():
+                data[key] = value
+            conn.send(("call", (name, data)))
             status, value = conn.recv()
             if status == "error":
                 raise RuntimeError(value)
