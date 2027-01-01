@@ -74,8 +74,7 @@ def worker(conn, config: SandboxConfig, tool_names: dict[str, list[str]]):
         
         try:
             code = conn.recv()
-        except KeyboardInterrupt as e:
-            conn.send(("stop", e))
+        except KeyboardInterrupt:
             continue
     
         if code is None:
@@ -88,7 +87,7 @@ def worker(conn, config: SandboxConfig, tool_names: dict[str, list[str]]):
         except FinalAnswerSignal:
             pass
         
-        except SystemExit as e:
+        except (KeyboardInterrupt, SystemExit) as e:
             conn.send(("stop", e))
             continue
         
