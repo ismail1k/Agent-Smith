@@ -81,6 +81,9 @@ def worker(conn, config: SandboxConfig, tool_names: dict[str, list[str]]):
                 exec(code, namespace)
         except FinalAnswerSignal:
             pass
+        except (KeyboardInterrupt, SystemExit) as e:
+            conn.send(("stop", e))
+            continue
         except Exception as e:
             buffer.write(traceback.format_exc())
         

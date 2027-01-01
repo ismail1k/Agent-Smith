@@ -56,13 +56,17 @@ class Sandbox(Service):
                 if kind == "done":
                     output, self.answer = data
                     return output
-                if kind == "call":
+                
+                elif kind == "call":
                     name, kwargs = data
                     try:
                         result = self.loop.run_until_complete(self.client.call(name, **kwargs))
                         self.conn.send(("ok", result))                  
                     except Exception as e:
                         self.conn.send(("error", str(e)))
+                
+                elif kind == "stop":
+                    raise data
         except (BrokenPipeError, EOFError):
             self.process.join()
             self._start_worker()
