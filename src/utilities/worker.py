@@ -71,7 +71,11 @@ def worker(conn, config: SandboxConfig, tool_names: dict[str, list[str]]):
         buffer = io.StringIO()
         answer = None
         namespace['final_answer'] = final_answer
-        code = conn.recv()
+
+        try:
+            code = conn.recv()
+        except KeyboardInterrupt:
+            continue
 
         if code is None:
             break
@@ -81,6 +85,11 @@ def worker(conn, config: SandboxConfig, tool_names: dict[str, list[str]]):
                 exec(code, namespace)
         except FinalAnswerSignal:
             pass
+        
+        except (KeyboardInterrupt, SystemExit) as e:
+            conn.send(("stop", e))
+            continue
+
         except Exception as e:
             buffer.write(traceback.format_exc())
         

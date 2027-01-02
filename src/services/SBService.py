@@ -47,26 +47,35 @@ class Sandbox(Service):
             problems = find_violations(code)
         except SyntaxError as e:
             return f"SyntaxError on line {e.lineno}: {e.msg}\n"
+        
         if problems:
             return "Code rejected by the sandbox:\n" + "\n".join(problems) + "\n"
+        
         try:
             self.conn.send(code)
             while self.conn.poll(self.config.max_execution_time_seconds):
                 kind, data = self.conn.recv()
+                
                 if kind == "done":
                     output, self.answer = data
                     return output
-                if kind == "call":
+                
+                elif kind == "call":
                     name, kwargs = data
                     try:
                         result = self.loop.run_until_complete(self.client.call(name, **kwargs))
                         self.conn.send(("ok", result))                  
                     except Exception as e:
                         self.conn.send(("error", str(e)))
+                
+                elif kind == "stop":
+                    raise data
+        
         except (BrokenPipeError, EOFError):
             self.process.join()
             self._start_worker()
             return "The sandbox process crashed and was restarted; all variables were lost.\n"
+        
         self.process.kill()
         self.process.join()
         self._start_worker()
